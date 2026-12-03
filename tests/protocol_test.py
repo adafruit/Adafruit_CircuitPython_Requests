@@ -18,9 +18,11 @@ def test_get_https_text(sock, requests_ssl):
 
     sock.connect.assert_called_once_with((mocket.MOCK_HOST_1, 443))
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     # Close isn't needed but can be called to release the socket early.
@@ -32,9 +34,11 @@ def test_get_http_text(sock, requests):
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
 
@@ -44,7 +48,9 @@ def test_get_close(sock, requests):
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     response.close()

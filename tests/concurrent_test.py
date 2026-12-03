@@ -19,9 +19,11 @@ def test_second_connect_fails_memoryerror(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert b" /testwifi/index.html " in sent
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_2)
@@ -46,9 +48,11 @@ def test_second_connect_fails_oserror(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert b" /testwifi/index.html " in sent
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_2)

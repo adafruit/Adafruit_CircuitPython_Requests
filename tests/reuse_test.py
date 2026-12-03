@@ -14,16 +14,20 @@ def test_get_twice(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1 + "2")
 
-    sent = b"".join(sock.sent_data)[len(sent) :]
-    assert sent.startswith(b"GET /testwifi/index.html2 HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data[1:] == [
+        b"GET /testwifi/index.html2 HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
     sock.connect.assert_called_once_with((mocket.MOCK_HOST_1, 443))
@@ -43,15 +47,19 @@ def test_get_twice_after_second(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1 + "2")
 
-    sent = b"".join(sock.sent_data)[len(sent) :]
-    assert sent.startswith(b"GET /testwifi/index.html2 HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data[1:] == [
+        b"GET /testwifi/index.html2 HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     sock.connect.assert_called_once_with((mocket.MOCK_HOST_1, 443))
     pool.socket.assert_called_once()
 
@@ -69,15 +77,19 @@ def test_connect_out_of_memory(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_2)
-    sent = b"".join(sock3.sent_data)
-    assert sent.startswith(b"GET /testwifi/index.html HTTP/1.1\r\n")
-    assert b"\r\nHost: wifitest2.adafruit.com\r\n" in sent
+    assert sock3.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest2.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
     sock.close.assert_called_once()
@@ -92,9 +104,11 @@ def test_second_send_fails(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert b" /testwifi/index.html " in sent
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     sock.fail_next_send = True
@@ -115,9 +129,11 @@ def test_second_send_lies_recv_fails(pool, requests_ssl):
 
     response = requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1)
 
-    sent = b"".join(sock.sent_data)
-    assert b" /testwifi/index.html " in sent
-    assert b"\r\nHost: wifitest.adafruit.com\r\n" in sent
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(mocket.MOCK_RESPONSE_TEXT, "utf-8")
 
     requests_ssl.get("https://" + mocket.MOCK_ENDPOINT_1 + "2")

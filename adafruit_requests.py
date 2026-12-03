@@ -45,8 +45,11 @@ import os
 import sys
 
 from adafruit_connection_manager import get_connection_manager
+from micropython import const
 
 SEEK_END = 2
+
+_MAX_CHUNK_SIZE = const(1024)
 
 if not sys.implementation.name == "circuitpython":
     from types import TracebackType
@@ -314,9 +317,10 @@ class Response:
             raise RuntimeError("Cannot access content after getting text or json")
 
         # Read in up to 1 KB chunks, but never with a buffer larger than the body itself.
-        chunk_size = 1024
         if self._remaining is not None and not self._chunked:
-            chunk_size = min(chunk_size, self._remaining)
+            chunk_size = min(_MAX_CHUNK_SIZE, self._remaining)
+        else:
+            chunk_size = _MAX_CHUNK_SIZE
         self._cached = b"".join(self.iter_content(chunk_size=chunk_size))
         return self._cached
 

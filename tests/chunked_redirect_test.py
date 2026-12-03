@@ -145,8 +145,11 @@ def test_chunked_absolute_absolute_redirect():
 
     sock1.connect.assert_called_once_with((HOST, 443))
     sock2.connect.assert_called_once_with(("doc-14-2g-sheets.googleusercontent.com", 443))
-    sent = b"".join(sock2.sent_data)
-    assert sent.startswith(b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n")
+    assert sock2.sent_data == [
+        b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n"
+        b"Host: doc-14-2g-sheets.googleusercontent.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(BODY, "utf-8")
 
@@ -167,8 +170,11 @@ def test_chunked_relative_absolute_redirect():
 
     sock1.connect.assert_called_once_with((HOST, 443))
     sock2.connect.assert_called_once_with(("docs.google.com", 443))
-    sent = b"".join(sock2.sent_data)
-    assert sent.startswith(b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n")
+    assert sock2.sent_data == [
+        b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n"
+        b"Host: docs.google.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(BODY, "utf-8")
 
@@ -189,9 +195,11 @@ def test_chunked_relative_absolute_redirect_with_port():
 
     sock1.connect.assert_called_once_with((HOST, 8443))
     sock2.connect.assert_called_once_with(("docs.google.com", 8443))
-    sent = b"".join(sock2.sent_data)
-    assert sent.startswith(b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n")
-    assert b"Host: docs.google.com:8443\r\n" in sent
+    assert sock2.sent_data == [
+        b"GET " + RELATIVE_ABSOLUTE_REDIRECT + b" HTTP/1.1\r\n"
+        b"Host: docs.google.com:8443\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(BODY, "utf-8")
 
@@ -212,9 +220,12 @@ def test_chunked_relative_relative_redirect():
 
     sock1.connect.assert_called_once_with((HOST, 443))
     sock2.connect.assert_called_once_with(("docs.google.com", 443))
-    sent = b"".join(sock2.sent_data)
     expected_path = bytes(PATH_BASE, "utf-8") + RELATIVE_RELATIVE_REDIRECT
-    assert sent.startswith(b"GET " + expected_path + b" HTTP/1.1\r\n")
+    assert sock2.sent_data == [
+        b"GET " + expected_path + b" HTTP/1.1\r\n"
+        b"Host: docs.google.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(BODY, "utf-8")
 
@@ -241,9 +252,12 @@ def test_chunked_relative_relative_redirect_backstep():
 
     sock1.connect.assert_called_once_with((HOST, 443))
     sock2.connect.assert_called_once_with(("docs.google.com", 443))
-    sent = b"".join(sock2.sent_data)
     expected_path = b"/" + bytes(path_base, "utf-8") + RELATIVE_RELATIVE_REDIRECT
-    assert sent.startswith(b"GET " + expected_path + b" HTTP/1.1\r\n")
+    assert sock2.sent_data == [
+        b"GET " + expected_path + b" HTTP/1.1\r\n"
+        b"Host: docs.google.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     assert response.text == str(BODY, "utf-8")
 

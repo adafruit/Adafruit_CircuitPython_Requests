@@ -75,9 +75,13 @@ def test_post_file_as_data(  # pylint: disable=unused-argument
         requests.post("http://" + mocket.MOCK_HOST_1 + "/post", data=file_1)
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sent = b"".join(sock.sent_data)
-    assert f"\r\nContent-Length: {content_length}\r\n".encode() in sent
-    assert sent.endswith(actual_request_post)
+    assert sock.sent_data[0] == (
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        + f"Content-Length: {content_length}\r\n\r\n".encode()
+    )
+    assert b"".join(sock.sent_data[1:]) == actual_request_post
 
 
 @uses_local_server
@@ -95,10 +99,14 @@ def test_post_files_text(  # pylint: disable=unused-argument
     requests.post("http://" + mocket.MOCK_HOST_1 + "/post", files=file_data)
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sent = b"".join(sock.sent_data)
-    assert f"\r\nContent-Type: multipart/form-data; boundary={boundary}\r\n".encode() in sent
-    assert f"\r\nContent-Length: {content_length}\r\n".encode() in sent
-    assert sent.endswith(actual_request_post)
+    assert sock.sent_data[0] == (
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        + f"Content-Type: multipart/form-data; boundary={boundary}\r\n".encode()
+        + f"Content-Length: {content_length}\r\n\r\n".encode()
+    )
+    assert b"".join(sock.sent_data[1:]) == actual_request_post
 
 
 @uses_local_server
@@ -126,10 +134,14 @@ def test_post_files_file(  # pylint: disable=unused-argument
         requests.post("http://" + mocket.MOCK_HOST_1 + "/post", files=file_data)
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sent = b"".join(sock.sent_data)
-    assert f"\r\nContent-Type: multipart/form-data; boundary={boundary}\r\n".encode() in sent
-    assert f"\r\nContent-Length: {content_length}\r\n".encode() in sent
-    assert sent.endswith(actual_request_post)
+    assert sock.sent_data[0] == (
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        + f"Content-Type: multipart/form-data; boundary={boundary}\r\n".encode()
+        + f"Content-Length: {content_length}\r\n\r\n".encode()
+    )
+    assert b"".join(sock.sent_data[1:]) == actual_request_post
 
 
 @uses_local_server
@@ -166,10 +178,14 @@ def test_post_files_complex(  # pylint: disable=unused-argument
         requests.post("http://" + mocket.MOCK_HOST_1 + "/post", files=file_data)
 
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sent = b"".join(sock.sent_data)
-    assert f"\r\nContent-Type: multipart/form-data; boundary={boundary}\r\n".encode() in sent
-    assert f"\r\nContent-Length: {content_length}\r\n".encode() in sent
-    assert sent.endswith(actual_request_post)
+    assert sock.sent_data[0] == (
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        + f"Content-Type: multipart/form-data; boundary={boundary}\r\n".encode()
+        + f"Content-Length: {content_length}\r\n\r\n".encode()
+    )
+    assert b"".join(sock.sent_data[1:]) == actual_request_post
 
 
 def test_post_files_not_binary(requests):
