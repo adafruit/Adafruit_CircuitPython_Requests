@@ -271,7 +271,13 @@ class Response:
             if title and content:
                 # enforce that all headers are lowercase
                 title = str(title, "utf-8").lower()
-                content = str(content, "utf-8")
+                try:
+                    content = str(content, "utf-8")
+                except UnicodeError:
+                    if title in ("content-length", "transfer-encoding"):
+                        raise
+                    # Not UTF-8, so decode as Latin-1. CircuitPython has no Latin-1 codec.
+                    content = "".join(chr(octet) for octet in content)
                 if title == "content-length":
                     self._remaining = int(content)
                 if title == "transfer-encoding":
