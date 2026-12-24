@@ -4,8 +4,6 @@
 
 """Post Tests"""
 
-from unittest import mock
-
 import mocket
 import pytest
 
@@ -27,28 +25,24 @@ def test_methods(call, sock, requests):
     method("http://" + mocket.MOCK_HOST_1 + "/" + call.lower())
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
 
-    sock.send.assert_has_calls(
-        [
-            mock.call(bytes(call, "utf-8")),
-            mock.call(b" /"),
-            mock.call(bytes(call.lower(), "utf-8")),
-            mock.call(b" HTTP/1.1\r\n"),
-        ]
-    )
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Host"),
-            mock.call(b": "),
-            mock.call(b"wifitest.adafruit.com"),
-        ]
-    )
+    assert sock.sent_data == [
+        f"{call} /{call.lower()} HTTP/1.1\r\n".encode()
+        + b"Host: wifitest.adafruit.com\r\n"
+        + b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
 
 def test_post_string(sock, requests):
     data = "31F"
     requests.post("http://" + mocket.MOCK_HOST_1 + "/post", data=data)
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sock.send.assert_called_with(b"31F")
+    assert sock.sent_data == [
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        b"Content-Length: 3\r\n\r\n"
+        b"31F"
+    ]
 
 
 def test_post_form(sock, requests):
@@ -58,15 +52,14 @@ def test_post_form(sock, requests):
     }
     requests.post("http://" + mocket.MOCK_HOST_1 + "/post", data=data)
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Content-Type"),
-            mock.call(b": "),
-            mock.call(b"application/x-www-form-urlencoded"),
-            mock.call(b"\r\n"),
-        ]
-    )
-    sock.send.assert_called_with(b"Date=July 25, 2019&Time=12:00")
+    assert sock.sent_data == [
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        b"Content-Type: application/x-www-form-urlencoded\r\n"
+        b"Content-Length: 29\r\n\r\n"
+        b"Date=July 25, 2019&Time=12:00"
+    ]
 
 
 def test_post_json(sock, requests):
@@ -76,12 +69,11 @@ def test_post_json(sock, requests):
     }
     requests.post("http://" + mocket.MOCK_HOST_1 + "/post", json=json_data)
     sock.connect.assert_called_once_with((mocket.MOCK_POOL_IP, 80))
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Content-Type"),
-            mock.call(b": "),
-            mock.call(b"application/json"),
-            mock.call(b"\r\n"),
-        ]
-    )
-    sock.send.assert_called_with(b'{"Date": "July 25, 2019", "Time": "12:00"}')
+    assert sock.sent_data == [
+        b"POST /post HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n"
+        b"Content-Type: application/json\r\n"
+        b"Content-Length: 42\r\n\r\n"
+        b'{"Date": "July 25, 2019", "Time": "12:00"}'
+    ]

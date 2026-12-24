@@ -4,8 +4,6 @@
 
 """Chunk Tests"""
 
-from unittest import mock
-
 import mocket
 
 import adafruit_requests
@@ -50,21 +48,11 @@ def do_test_get_text(
 
     sock.connect.assert_called_once_with((IP, 80))
 
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"GET"),
-            mock.call(b" /"),
-            mock.call(b"testwifi/index.html"),
-            mock.call(b" HTTP/1.1\r\n"),
-        ]
-    )
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Host"),
-            mock.call(b": "),
-            mock.call(b"wifitest.adafruit.com"),
-        ]
-    )
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(TEXT, "utf-8")
 
 
@@ -93,21 +81,11 @@ def do_test_close_flush(
 
     sock.connect.assert_called_once_with((IP, 80))
 
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"GET"),
-            mock.call(b" /"),
-            mock.call(b"testwifi/index.html"),
-            mock.call(b" HTTP/1.1\r\n"),
-        ]
-    )
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Host"),
-            mock.call(b": "),
-            mock.call(b"wifitest.adafruit.com"),
-        ]
-    )
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
 
     response.close()
 
@@ -135,19 +113,9 @@ def do_test_get_text_extra_space(
 
     sock.connect.assert_called_once_with((IP, 80))
 
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"GET"),
-            mock.call(b" /"),
-            mock.call(b"testwifi/index.html"),
-            mock.call(b" HTTP/1.1\r\n"),
-        ]
-    )
-    sock.send.assert_has_calls(
-        [
-            mock.call(b"Host"),
-            mock.call(b": "),
-            mock.call(b"wifitest.adafruit.com"),
-        ]
-    )
+    assert sock.sent_data == [
+        b"GET /testwifi/index.html HTTP/1.1\r\n"
+        b"Host: wifitest.adafruit.com\r\n"
+        b"User-Agent: Adafruit CircuitPython\r\n\r\n"
+    ]
     assert response.text == str(TEXT, "utf-8")
