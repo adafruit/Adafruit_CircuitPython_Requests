@@ -348,15 +348,16 @@ class Response:
     def json(self) -> Any:
         """The HTTP content, parsed into a json dictionary"""
         # The cached JSON will be a list or dictionary.
-        if self._cached:
+        if self._cached is not None:
             if isinstance(self._cached, (list, dict)):
                 return self._cached
             raise RuntimeError("Cannot access json after getting text or content")
         self._validate_not_gzip()
 
         obj = json_module.load(self.raw)
-        if not self._cached:
-            self._cached = obj
+        # On CPython, json.load() calls read(), which caches the body as bytes.
+        # Replace that with the parsed object so json() can be called again.
+        self._cached = obj
 
         return obj
 
