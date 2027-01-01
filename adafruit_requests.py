@@ -59,6 +59,57 @@ if not sys.implementation.name == "circuitpython":
     )
 
 
+# Headers that carry credentials and must never be forwarded to a different
+# host, or over a plaintext downgrade, when following a redirect.
+_SENSITIVE_HEADERS = (
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "x-aio-key",
+    "x-api-key",
+    "api-key",
+)
+
+
+def _headers_for_redirect(headers, proto, host_only, port, url):
+    """Return the headers to send to a redirect target.
+
+    Sensitive headers are stripped when the target is a different host
+    (or port) than the original request, or when an https request is
+    redirected to plaintext http. Same-host redirects keep headers intact.
+    The caller's dict is never mutated.
+    """
+    try:
+        new_proto, _dummy, new_host, _path = url.split("/", 3)
+    except ValueError:
+        try:
+            new_proto, _dummy, new_host = url.split("/", 2)
+        except ValueError:
+            return headers
+    if new_proto == "http:":
+        new_port = 80
+    elif new_proto == "https:":
+        new_port = 443
+    else:
+        return headers
+    if ":" in new_host:
+        new_host_only, new_port_str = new_host.split(":", 1)
+        try:
+            new_port = int(new_port_str)
+        except ValueError:
+            return headers
+    else:
+        new_host_only = new_host
+
+    cross_host = new_host_only.lower() != host_only.lower() or new_port != port
+    downgrade = proto == "https:" and new_proto == "http:"
+    if not cross_host and not downgrade:
+        return headers
+    return {
+        name: value for name, value in headers.items() if name.lower() not in _SENSITIVE_HEADERS
+    }
+
+
 class _RawResponse:
     def __init__(self, response: "Response") -> None:
         self._response = response
@@ -719,7 +770,8 @@ class Session:
                     url = "/".join([proto, dummy, host, path, redirect])
 
                 self._last_response = resp
-                resp = self.request(method, url, data, json, headers, stream, timeout)
+                redirect_headers = _headers_for_redirect(headers, proto, host_only, port, url)
+                resp = self.request(method, url, data, json, redirect_headers, stream, timeout)
 
         self._last_response = resp
         return resp
